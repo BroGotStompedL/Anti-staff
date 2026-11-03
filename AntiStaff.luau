@@ -1,6 +1,3 @@
--- AntiStaff.luau
--- Client-side Anti Staff Detector
-
 local Players = game:GetService("Players")
 local SoundService = game:GetService("SoundService")
 local TweenService = game:GetService("TweenService")
@@ -8,46 +5,26 @@ local RunService = game:GetService("RunService")
 
 local LocalPlayer = Players.LocalPlayer
 
---------------------------------------------------
--- STAFF LIST
---------------------------------------------------
-
 local STAFF = {
-	["LittleEczi"] = true,
-	["Welaas"] = true,
-	["snowwriting"] = true,
-	["Milamybotak"] = true,
-	["s0umadethis"] = true,
-	["whosvqr"] = true
+	[""] = true,
+	[""] = true,
+	[""] = true,
+	[""] = true,
+	[""] = true,
+	[""] = true
 }
-
---------------------------------------------------
--- SETTINGS
---------------------------------------------------
 
 local SOUND_ID = "rbxassetid://18980441222"
 local ALERT_DURATION = 5
 
--- Overhead fade distance
--- 50+ studs = fully visible
--- 30 studs = fully invisible
-
 local NAME_FADE_START = 50
 local NAME_FADE_END = 30
-
---------------------------------------------------
--- SOUND
---------------------------------------------------
 
 local bombSound = Instance.new("Sound")
 bombSound.Name = "AntiStaffBombSound"
 bombSound.SoundId = SOUND_ID
 bombSound.Volume = 0.2
 bombSound.Parent = SoundService
-
---------------------------------------------------
--- NOTIFICATION GUI
---------------------------------------------------
 
 local notificationGui
 local notifications = {}
@@ -68,17 +45,9 @@ local function getNotificationGui()
 	return notificationGui
 end
 
---------------------------------------------------
--- STAFF CHECK
---------------------------------------------------
-
 local function isStaff(player)
 	return STAFF[player.Name] == true
 end
-
---------------------------------------------------
--- OVERHEAD STAFF TAG
---------------------------------------------------
 
 local function createStaffTag(player)
 	if not isStaff(player) then
@@ -95,35 +64,24 @@ local function createStaffTag(player)
 		return
 	end
 
-	-- Remove old tag if one exists
 	local oldTag = head:FindFirstChild("AntiStaffOverhead")
 
 	if oldTag then
 		oldTag:Destroy()
 	end
 
-	--------------------------------------------------
-	-- BILLBOARD
-	--------------------------------------------------
-
 	local billboard = Instance.new("BillboardGui")
 
 	billboard.Name = "AntiStaffOverhead"
 	billboard.Adornee = head
 
-	-- Wide enough for long usernames
 	billboard.Size = UDim2.new(0, 300, 0, 48)
 
-	-- Position above head
 	billboard.StudsOffset = Vector3.new(0, 4.0, 0)
 
 	billboard.AlwaysOnTop = true
 	billboard.MaxDistance = 1000000
 	billboard.Parent = head
-
-	--------------------------------------------------
-	-- CONTAINER
-	--------------------------------------------------
 
 	local container = Instance.new("Frame")
 
@@ -132,10 +90,6 @@ local function createStaffTag(player)
 
 	container.BackgroundTransparency = 1
 	container.Parent = billboard
-
-	--------------------------------------------------
-	-- STAFF
-	--------------------------------------------------
 
 	local staffLabel = Instance.new("TextLabel")
 
@@ -148,7 +102,6 @@ local function createStaffTag(player)
 
 	staffLabel.Text = "STAFF"
 
-	-- Darker red
 	staffLabel.TextColor3 =
 		Color3.fromRGB(200, 45, 45)
 
@@ -164,10 +117,6 @@ local function createStaffTag(player)
 
 	staffLabel.Parent = container
 
-	--------------------------------------------------
-	-- DISPLAY NAME + USERNAME
-	--------------------------------------------------
-
 	local nameLabel = Instance.new("TextLabel")
 
 	nameLabel.Name = "Name"
@@ -177,11 +126,9 @@ local function createStaffTag(player)
 
 	nameLabel.BackgroundTransparency = 1
 
-	-- DisplayName (@Username)
 	nameLabel.Text =
 		player.DisplayName .. " (@" .. player.Name .. ")"
 
-	-- Softer gray instead of white
 	nameLabel.TextColor3 =
 		Color3.fromRGB(190, 190, 190)
 
@@ -195,16 +142,11 @@ local function createStaffTag(player)
 	nameLabel.TextXAlignment =
 		Enum.TextXAlignment.Center
 
-	-- Never cut off long usernames
 	nameLabel.TextTruncate =
 		Enum.TextTruncate.None
 
 	nameLabel.Parent = container
 end
-
---------------------------------------------------
--- UPDATE OVERHEAD DISTANCE / FADE
---------------------------------------------------
 
 local function updateStaffTags()
 
@@ -247,13 +189,6 @@ local function updateStaffTags()
 					local distance =
 						(localRoot.Position - head.Position).Magnitude
 
-					--------------------------------------------------
-					-- CALCULATE FADE
-					--------------------------------------------------
-
-					-- 50 studs = 0 transparency
-					-- 30 studs = 1 transparency
-
 					local fade =
 						math.clamp(
 							(NAME_FADE_START - distance)
@@ -263,10 +198,6 @@ local function updateStaffTags()
 							1
 						)
 
-					--------------------------------------------------
-					-- FADE STAFF
-					--------------------------------------------------
-
 					local staffLabel =
 						tag.Container:FindFirstChild("STAFF")
 
@@ -275,14 +206,9 @@ local function updateStaffTags()
 						staffLabel.TextTransparency =
 							fade
 
-						-- Fade outline too
 						staffLabel.TextStrokeTransparency =
 							0.35 + (0.65 * fade)
 					end
-
-					--------------------------------------------------
-					-- FADE NAME + NICK
-					--------------------------------------------------
 
 					local nameLabel =
 						tag.Container:FindFirstChild("Name")
@@ -292,23 +218,16 @@ local function updateStaffTags()
 						nameLabel.TextTransparency =
 							fade
 
-						-- Fade outline too
 						nameLabel.TextStrokeTransparency =
 							0.3 + (0.7 * fade)
 					end
 
-					-- Keep the billboard active so the fade
-					-- can smoothly work in both directions
 					tag.Enabled = true
 				end
 			end
 		end
 	end
 end
-
---------------------------------------------------
--- PERMANENT RED HIGHLIGHT
---------------------------------------------------
 
 local function highlightStaff(player)
 
@@ -345,10 +264,6 @@ local function highlightStaff(player)
 	highlight.Parent = character
 end
 
---------------------------------------------------
--- REPOSITION NOTIFICATIONS
---------------------------------------------------
-
 local function repositionNotifications()
 
 	for index, frame in ipairs(notifications) do
@@ -378,10 +293,6 @@ local function repositionNotifications()
 	end
 end
 
---------------------------------------------------
--- SHOW NOTIFICATION
---------------------------------------------------
-
 local function showNotification(
 	displayName,
 	username,
@@ -389,10 +300,6 @@ local function showNotification(
 )
 
 	local gui = getNotificationGui()
-
-	--------------------------------------------------
-	-- MAIN FRAME
-	--------------------------------------------------
 
 	local frame = Instance.new("Frame")
 
@@ -420,20 +327,12 @@ local function showNotification(
 
 	frame.Parent = gui
 
-	--------------------------------------------------
-	-- CORNER
-	--------------------------------------------------
-
 	local corner = Instance.new("UICorner")
 
 	corner.CornerRadius =
 		UDim.new(0, 14)
 
 	corner.Parent = frame
-
-	--------------------------------------------------
-	-- WARNING ICON
-	--------------------------------------------------
 
 	local icon = Instance.new("TextLabel")
 
@@ -461,10 +360,6 @@ local function showNotification(
 	icon.Font = Enum.Font.GothamBold
 
 	icon.Parent = frame
-
-	--------------------------------------------------
-	-- DISPLAY NAME + USERNAME
-	--------------------------------------------------
 
 	local nameLabel = Instance.new("TextLabel")
 
@@ -506,10 +401,6 @@ local function showNotification(
 		Enum.TextTruncate.AtEnd
 
 	nameLabel.Parent = frame
-
-	--------------------------------------------------
-	-- MESSAGE
-	--------------------------------------------------
 
 	local messageLabel =
 		Instance.new("TextLabel")
@@ -562,10 +453,6 @@ local function showNotification(
 
 	messageLabel.Parent = frame
 
-	--------------------------------------------------
-	-- ADD TO STACK
-	--------------------------------------------------
-
 	table.insert(
 		notifications,
 		1,
@@ -573,10 +460,6 @@ local function showNotification(
 	)
 
 	repositionNotifications()
-
-	--------------------------------------------------
-	-- SLIDE IN
-	--------------------------------------------------
 
 	TweenService:Create(
 		frame,
@@ -595,10 +478,6 @@ local function showNotification(
 				)
 		}
 	):Play()
-
-	--------------------------------------------------
-	-- REMOVE AFTER 5 SECONDS
-	--------------------------------------------------
 
 	task.delay(
 		ALERT_DURATION,
@@ -653,10 +532,6 @@ local function showNotification(
 	)
 end
 
---------------------------------------------------
--- BOMB ALERT
---------------------------------------------------
-
 local function playBombAlert()
 
 	bombSound:Stop()
@@ -675,10 +550,6 @@ local function playBombAlert()
 		end
 	)
 end
-
---------------------------------------------------
--- STAFF ALERT
---------------------------------------------------
 
 local function alertStaff(
 	player,
@@ -701,10 +572,6 @@ local function alertStaff(
 		alreadyHere
 	)
 end
-
---------------------------------------------------
--- CHARACTER / RESPAWN MONITOR
---------------------------------------------------
 
 local function monitorStaffCharacter(player)
 
@@ -757,10 +624,6 @@ local function monitorStaffCharacter(player)
 	end
 end
 
---------------------------------------------------
--- NEW STAFF JOIN
---------------------------------------------------
-
 Players.PlayerAdded:Connect(
 	function(player)
 
@@ -787,26 +650,14 @@ Players.PlayerAdded:Connect(
 	end
 )
 
---------------------------------------------------
--- STAFF LEAVES
---------------------------------------------------
-
 Players.PlayerRemoving:Connect(
 	function(player)
 
 		if isStaff(player) then
 
-			-- Nothing permanent is stored.
-			-- If they join again, PlayerAdded fires
-			-- and they receive another alert.
-
 		end
 	end
 )
-
---------------------------------------------------
--- STAFF ALREADY IN SERVER
---------------------------------------------------
 
 for _, player in
 	ipairs(Players:GetPlayers()) do
@@ -834,10 +685,6 @@ for _, player in
 		end
 	end
 end
-
---------------------------------------------------
--- DISTANCE MONITOR
---------------------------------------------------
 
 RunService.RenderStepped:Connect(
 	function()
