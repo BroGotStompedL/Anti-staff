@@ -6,12 +6,8 @@ local RunService = game:GetService("RunService")
 local LocalPlayer = Players.LocalPlayer
 
 local STAFF = {
-	[""] = true,
-	[""] = true,
-	[""] = true,
-	[""] = true,
-	[""] = true,
-	[""] = true
+	["zBartolini"] = true,
+	["Kochamparkjurajski"] = true,
 }
 
 local SOUND_ID = "rbxassetid://18980441222"
